@@ -68,7 +68,7 @@ const cases: RevenueCase[] = [
   {
     id: 'fake-news-tutorials',
     tag: 'GTM 0→1',
-    title: '60,000 Downloads From Hacking A Prank',
+    title: '60,000 Downloads From Quickly Marketing A Trend',
     metric: '60,000+',
     metricLabel: 'app downloads from content, and still growing',
     thumbnails: [
