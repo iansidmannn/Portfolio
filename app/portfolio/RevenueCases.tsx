@@ -7,7 +7,7 @@ import { ExternalLink, ChevronDown, ArrowUpRight } from 'lucide-react'
 
 interface RevenueThumbnail {
   src: string
-  viewLabel: string
+  viewLabel?: string
   url: string
   handle: string
   isOriginal?: boolean
@@ -134,11 +134,18 @@ const cases: RevenueCase[] = [
   {
     id: 'carblens',
     tag: 'My Own App',
-    title: 'CarbLens AI',
+    title: '$500/mo Making CarbLens AI',
     description:
       'Turns diabetes management into a fun game you can play with your friends — powered by AI.',
     metric: '$500/mo',
     metricLabel: 'recurring subscription revenue',
+    thumbnails: [
+      {
+        src: '/carblens/videos/ian-poster.jpg',
+        url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230',
+        handle: '@gymjunkie69_',
+      },
+    ],
     expandedContent:
       "An app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nStill early, and growing every month.",
     links: [
@@ -245,13 +252,15 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
                                   : 'flex items-end justify-between'
                               }`}
                             >
-                              <span
-                                className={`font-bold text-white drop-shadow leading-none ${
-                                  embedded ? 'text-sm' : 'text-base md:text-lg'
-                                }`}
-                              >
-                                {t.viewLabel}
-                              </span>
+                              {t.viewLabel ? (
+                                <span
+                                  className={`font-bold text-white drop-shadow leading-none ${
+                                    embedded ? 'text-sm' : 'text-base md:text-lg'
+                                  }`}
+                                >
+                                  {t.viewLabel}
+                                </span>
+                              ) : null}
                               <span
                                 className={`text-white/70 truncate max-w-full ${
                                   embedded ? 'text-[9px]' : 'text-[10px] ml-1'
