@@ -137,21 +137,18 @@ const cases: RevenueCase[] = [
     id: 'carblens',
     tag: 'My Own App',
     title: '$500/mo Making CarbLens AI',
-    description:
-      'Turns diabetes management into a fun game you can play with your friends — powered by AI.',
     metric: '$500/mo',
     metricLabel: 'recurring subscription revenue',
     thumbnails: [
       {
-        src: '/carblens/videos/ian-poster.jpg',
-        video: '/carblens/videos/ian.mp4',
+        src: '/carblens/videos/carblens-cover.jpg',
         viewLabel: '41K',
         url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230',
         handle: '@gymjunkie69_',
       },
     ],
     expandedContent:
-      "An app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nStill early, and growing every month.",
+      "CarbLens turns diabetes management into a fun game you can play with your friends — powered by AI.\n\nAn app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nStill early, and growing every month.",
     links: [
       { label: 'Watch the video', url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230' },
       { label: 'carblensapp.com', url: 'https://carblensapp.com' },
@@ -219,12 +216,8 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
                   {c.thumbnails && c.thumbnails.length > 0 ? (
                     <div
                       className={`grid gap-2 ${embedded ? 'mb-3' : 'mb-5'} ${
-                        c.thumbnails.length === 1
-                          ? 'grid-cols-1 max-w-[8.5rem] sm:max-w-[9.5rem]'
-                          : c.thumbnails.length === 2
-                            ? 'grid-cols-2'
-                            : 'grid-cols-3'
-                      } ${embedded && c.thumbnails.length > 1 ? 'max-w-[17rem]' : ''}`}
+                        c.thumbnails.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                      } ${embedded ? 'max-w-[17rem]' : ''}`}
                     >
                       {c.thumbnails.map((t) => {
                         const overlay = (
