@@ -359,16 +359,35 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
           })}
         </div>
 
-        {/* Everything else I've shipped lives on the developer page. */}
-        <div className={`${embedded ? 'mt-3' : 'mt-6'} text-center`}>
+        {/* Other apps I've built — direct links plus the full developer page. */}
+        <div className={`${embedded ? 'mt-3' : 'mt-6'} flex flex-wrap items-center justify-center gap-x-4 gap-y-2`}>
+          <span className="text-sm text-gray-500">Other apps I&apos;ve built:</span>
+          <a
+            href="https://apps.apple.com/us/app/commercial-screentime-control/id6767307253"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm text-gray-300 hover:text-white transition-colors"
+          >
+            <span>Commercial</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+          <a
+            href="https://apps.apple.com/us/app/speaky-ai-bring-toys-to-life/id6770660840"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm text-gray-300 hover:text-white transition-colors"
+          >
+            <span>Speaky</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
           <a
             href="https://apps.apple.com/us/developer/ian-sidman/id1896464245"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
           >
-            <span>More apps I&apos;ve published</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>See all</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
