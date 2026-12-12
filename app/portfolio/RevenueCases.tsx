@@ -138,9 +138,9 @@ const cases: RevenueCase[] = [
     description:
       'Turns diabetes management into a fun game you can play with your friends — powered by AI.',
     metric: '$500/mo',
-    metricLabel: 'recurring from an app I run end-to-end',
+    metricLabel: 'recurring subscription revenue',
     expandedContent:
-      "An app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nNow at ~$500/mo in recurring subscription revenue, and growing.",
+      "An app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nStill early, and growing every month.",
     links: [
       { label: 'Watch the video', url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230' },
       { label: 'carblensapp.com', url: 'https://carblensapp.com' },
