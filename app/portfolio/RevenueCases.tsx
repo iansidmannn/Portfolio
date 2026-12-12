@@ -7,6 +7,8 @@ import { ExternalLink, ChevronDown, ArrowUpRight } from 'lucide-react'
 
 interface RevenueThumbnail {
   src: string
+  /** When set, the tile plays this video inline (poster = `src`). */
+  video?: string
   viewLabel?: string
   url: string
   handle: string
@@ -142,6 +144,8 @@ const cases: RevenueCase[] = [
     thumbnails: [
       {
         src: '/carblens/videos/ian-poster.jpg',
+        video: '/carblens/videos/ian.mp4',
+        viewLabel: '41K',
         url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230',
         handle: '@gymjunkie69_',
       },
@@ -222,31 +226,17 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
                             : 'grid-cols-3'
                       } ${embedded && c.thumbnails.length > 1 ? 'max-w-[17rem]' : ''}`}
                     >
-                      {c.thumbnails.map((t) => (
-                        <a
-                          key={t.url}
-                          href={t.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group/tile relative block overflow-hidden rounded-lg border border-white/10 bg-black/40 transition-transform duration-200 hover:scale-[1.02] hover:border-white/25"
-                          aria-label={`Open ${t.handle} — ${t.viewLabel} views`}
-                        >
-                          <div className="relative aspect-[9/16]">
-                            <Image
-                              src={t.src}
-                              alt={`${t.handle} — ${t.viewLabel} views`}
-                              fill
-                              sizes="(max-width: 768px) 33vw, 200px"
-                              className="object-cover"
-                            />
+                      {c.thumbnails.map((t) => {
+                        const overlay = (
+                          <>
                             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                             {t.isOriginal ? (
-                              <span className={`absolute top-1.5 left-1.5 rounded-full bg-gradient-to-r ${c.accentFrom} ${c.accentTo} px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow`}>
+                              <span className={`pointer-events-none absolute top-1.5 left-1.5 rounded-full bg-gradient-to-r ${c.accentFrom} ${c.accentTo} px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white shadow`}>
                                 Original
                               </span>
                             ) : null}
                             <div
-                              className={`absolute bottom-1.5 left-1.5 right-1.5 ${
+                              className={`pointer-events-none absolute bottom-1.5 left-1.5 right-1.5 ${
                                 embedded
                                   ? 'flex flex-col items-start gap-0'
                                   : 'flex items-end justify-between'
@@ -269,9 +259,53 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
                                 {t.handle}
                               </span>
                             </div>
-                          </div>
-                        </a>
-                      ))}
+                          </>
+                        )
+
+                        if (t.video) {
+                          return (
+                            <div
+                              key={t.url ?? t.src}
+                              className="group/tile relative overflow-hidden rounded-lg border border-white/10 bg-black/40"
+                            >
+                              <div className="relative aspect-[9/16]">
+                                <video
+                                  src={t.video}
+                                  poster={t.src}
+                                  controls
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                  className="absolute inset-0 h-full w-full object-cover"
+                                />
+                                {overlay}
+                              </div>
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <a
+                            key={t.url}
+                            href={t.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group/tile relative block overflow-hidden rounded-lg border border-white/10 bg-black/40 transition-transform duration-200 hover:scale-[1.02] hover:border-white/25"
+                            aria-label={`Open ${t.handle} — ${t.viewLabel} views`}
+                          >
+                            <div className="relative aspect-[9/16]">
+                              <Image
+                                src={t.src}
+                                alt={`${t.handle} — ${t.viewLabel} views`}
+                                fill
+                                sizes="(max-width: 768px) 33vw, 200px"
+                                className="object-cover"
+                              />
+                              {overlay}
+                            </div>
+                          </a>
+                        )
+                      })}
                     </div>
                   ) : null}
 
