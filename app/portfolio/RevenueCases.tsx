@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ExternalLink, ChevronDown } from 'lucide-react'
+import { ExternalLink, ChevronDown, ArrowUpRight } from 'lucide-react'
 
 interface RevenueThumbnail {
   src: string
@@ -303,6 +303,73 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
               </motion.div>
             )
           })}
+        </div>
+
+        {/* CarbLens — my own app, recurring revenue. Small and mostly
+            CarbLens by design (Ian 2026-12-11). */}
+        <div
+          className={`${embedded ? 'mt-4' : 'mt-10'} rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-500/10 to-white/0 p-4 md:p-5`}
+        >
+          <div className="h-1 w-full -mt-4 md:-mt-5 mb-4 -mx-4 md:-mx-5 rounded-t-2xl bg-gradient-to-r from-emerald-400 to-teal-500" />
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center mb-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-sm">
+                Building my own
+              </span>
+              <h3 className="text-lg md:text-xl font-semibold text-white">CarbLens AI</h3>
+              <p className="text-sm text-gray-400 mt-1 max-w-md">
+                A diabetes tracker I built and grow with my own content — now at recurring revenue.
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-500 bg-clip-text text-transparent leading-none">
+                $500
+              </div>
+              <div className="text-[11px] text-gray-400 mt-1">/mo recurring</div>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a
+              href="https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>Watch the video</span>
+            </a>
+            <a
+              href="https://carblensapp.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>Website</span>
+            </a>
+            <a
+              href="https://apps.apple.com/us/app/carblens-ai-diabetes-tracker/id6770661711"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>App Store</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Everything else I've shipped lives on the developer page. */}
+        <div className={`${embedded ? 'mt-3' : 'mt-6'} text-center`}>
+          <a
+            href="https://apps.apple.com/us/developer/ian-sidman/id1896464245"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
+          >
+            <span>More apps I&apos;ve published</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </a>
         </div>
       </div>
     </section>
