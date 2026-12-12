@@ -102,7 +102,7 @@ const cases: RevenueCase[] = [
     id: 'charity-karaoke',
     title: 'Charity Karaoke',
     metric: '$94,000',
-    metricLabel: 'raised for charity through content',
+    metricLabel: 'total our team raised',
     thumbnails: [
       {
         src: '/trends/trend-rev-charity-Charity_Karaoke-Sing_For_A_Cause-DAB-MMZyMYS.jpg',

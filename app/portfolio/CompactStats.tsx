@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 export const portfolioStats = [
   { value: '650M+', label: 'Organic Short-Form\nViews' },
   { value: '3', label: 'Trends Over 100M\nViews' },
-  { value: '$200K+', label: 'Revenue Generated' },
+  { value: '$200K', label: 'Revenue' },
 ] as const
 
 const itemMotion = {

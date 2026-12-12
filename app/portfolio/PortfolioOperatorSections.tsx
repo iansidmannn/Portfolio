@@ -16,7 +16,6 @@ import VideoCarousel from '@/components/VideoCarousel'
 import KeyMoments from './KeyMoments'
 import RevenueCases from './RevenueCases'
 import ExperiencesStrip from './ExperiencesStrip'
-import WhereImValuable from './WhereImValuable'
 import OtherVideos from './OtherVideos'
 
 type MenuId = 'viral' | 'revenue' | 'trends'
@@ -188,12 +187,7 @@ export default function PortfolioOperatorSections() {
     {showLanding && (
       <>
         <ExperiencesStrip />
-        <WhereImValuable />
-
-        {/* Push below the fold — Other Videos shouldn’t appear on initial landing */}
-        <div className="pt-[min(52vh,40rem)] sm:pt-[min(55vh,44rem)]">
-          <OtherVideos />
-        </div>
+        <OtherVideos />
       </>
     )}
     </>

@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 
@@ -15,14 +15,16 @@ interface VideoItem {
   logo?: string
 }
 
-function ProjectMedia({
-  item,
-  className = '',
-}: {
-  item: VideoItem
-  className?: string
-}) {
-  const frame = `relative w-full aspect-[9/16] rounded-lg overflow-hidden border border-white/10 bg-black ${className}`
+function ProjectMedia({ item }: { item: VideoItem }) {
+  // Long-form lives in 16:9 thumbnails; shorts/reels are 9:16 video. Give
+  // each its own aspect box so nothing is force-cropped into the wrong
+  // frame (Ian 2026-12-11: the long-form ones "looked messed up"). Media
+  // is contained, never cover-cropped, so the whole preview shows.
+  const landscape = !!item.thumbnail && !item.video
+  const frame = `relative w-full ${
+    landscape ? 'aspect-video' : 'aspect-[9/16]'
+  } rounded-xl overflow-hidden border border-white/10 bg-black`
+
   if (item.video) {
     return (
       <div className={frame}>
@@ -43,14 +45,14 @@ function ProjectMedia({
         href={item.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${frame} block max-w-[300px] mx-auto`}
+        className={`${frame} block`}
       >
         <Image
           src={item.thumbnail}
           alt={item.title}
           fill
-          sizes="(max-width: 768px) 90vw, 300px"
-          className="object-cover"
+          sizes="(max-width: 768px) 92vw, 560px"
+          className="object-contain"
         />
       </a>
     )
@@ -127,48 +129,38 @@ const allVideos: VideoItem[] = [
   },
 ]
 
+const ROTATE_MS = 5000
+
 export default function OtherVideos({ embedded = false }: { embedded?: boolean }) {
-  const [isDesktop, setIsDesktop] = useState(false)
-  const [mobileIndex, setMobileIndex] = useState(0)
-  const [desktopPage, setDesktopPage] = useState(0)
-  const carouselRef = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(0)
-  const springX = useSpring(x, { stiffness: 300, damping: 30 })
-  const [constraints, setConstraints] = useState({ left: 0, right: 0 })
+  // One project at a time, front and center. The feature slowly rotates
+  // through the list on its own and pauses the moment someone takes over
+  // (Ian 2026-12-11: "one at a time… slowly rotate which is in front").
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const count = allVideos.length
 
+  const go = useCallback(
+    (dir: 1 | -1) => setIndex((i) => (i + dir + count) % count),
+    [count]
+  )
+
+  // Auto-advance. Pauses on hover/focus/touch so it never yanks a card
+  // out from under someone who's reading or watching.
+  const pausedRef = useRef(paused)
+  pausedRef.current = paused
   useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth >= 768)
-    handleResize()
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+    if (count <= 1) return undefined
+    const id = window.setInterval(() => {
+      if (!pausedRef.current) setIndex((i) => (i + 1) % count)
+    }, ROTATE_MS)
+    return () => window.clearInterval(id)
+  }, [count])
 
-  useEffect(() => {
-    if (isDesktop && carouselRef.current) {
-      setTimeout(() => {
-        if (carouselRef.current) {
-          const maxScroll = -(carouselRef.current.scrollWidth - carouselRef.current.clientWidth)
-          setConstraints({ left: maxScroll, right: 0 })
-        }
-      }, 100)
-    }
-  }, [isDesktop])
-
-  const totalPages = Math.max(1, Math.ceil(allVideos.length / 2))
-
-  const scrollDesktop = (direction: 'left' | 'right') => {
-    if (!carouselRef.current) return
-    const containerWidth = carouselRef.current.clientWidth
-    const currentX = -x.get()
-    const maxScroll = carouselRef.current.scrollWidth - carouselRef.current.clientWidth
-    const newX = direction === 'left'
-      ? Math.max(0, currentX - containerWidth)
-      : Math.min(maxScroll, currentX + containerWidth)
-    x.set(-newX)
-    setDesktopPage((prev) =>
-      direction === 'left' ? Math.max(0, prev - 1) : Math.min(totalPages - 1, prev + 1)
-    )
-  }
+  const active = allVideos[index]
+  const landscape = !!active.thumbnail && !active.video
+  // Landscape (long-form) needs a wider column so the 16:9 preview can
+  // breathe; portrait shorts stay narrow.
+  const columnWidth = landscape ? 'max-w-[560px]' : 'max-w-[330px]'
 
   return (
     <section className={`${embedded ? 'py-8 px-0' : 'py-16 px-6'}`}>
@@ -181,7 +173,7 @@ export default function OtherVideos({ embedded = false }: { embedded?: boolean }
           className={`text-center ${embedded ? 'mb-5' : 'mb-8'}`}
         >
           {!embedded ? (
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Other Videos</h2>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Favorite Projects</h2>
           ) : (
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500">
               Ads, long-form &amp; selects
@@ -189,169 +181,94 @@ export default function OtherVideos({ embedded = false }: { embedded?: boolean }
           )}
         </motion.div>
 
-        {!isDesktop && (
-          <div className="relative w-full max-w-xs mx-auto">
-            <div className="overflow-hidden">
-              <div
-                className="flex transition-transform duration-300"
-                style={{ transform: `translateX(-${mobileIndex * 100}%)` }}
+        <div
+          className="relative mx-auto w-full max-w-[640px]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+        >
+          {/* The single, centered feature. Fixed-ish height band keeps the
+              arrows and dots from jumping as cards swap. */}
+          <div className="flex min-h-[460px] items-center justify-center sm:min-h-[520px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: -10 }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+                className={`mx-auto w-full ${columnWidth} space-y-3`}
               >
-                {allVideos.map((video, i) => (
-                  <div key={i} className="w-full flex-shrink-0 px-1">
-                    <div className="space-y-3 pb-2">
-                      {video.logo && (
-                        <div className="flex items-center mb-1">
-                          <div className="relative h-8 w-auto">
-                            <Image
-                              src={video.logo}
-                              alt={video.brand || ''}
-                              width={120}
-                              height={40}
-                              className="h-8 w-auto object-contain"
-                            />
-                          </div>
-                        </div>
-                      )}
-                      <ProjectMedia item={video} className="max-h-[60vh]" />
-                      <div>
-                        <h4 className="text-white font-semibold mb-1 text-sm">{video.title}</h4>
-                        {video.caption && (
-                          <p className="text-xs text-gray-400 mb-2">{video.caption}</p>
-                        )}
-                        {video.url && (
-                          <a
-                            href={video.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-purple-400 hover:text-purple-300 transition-colors"
-                          >
-                            View
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {allVideos.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:bg-black/90 disabled:opacity-40 transition-colors shadow-md"
-                  onClick={() => setMobileIndex((prev) => Math.max(0, prev - 1))}
-                  disabled={mobileIndex === 0}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:bg-black/90 disabled:opacity-40 transition-colors shadow-md"
-                  onClick={() => setMobileIndex((prev) => Math.min(allVideos.length - 1, prev + 1))}
-                  disabled={mobileIndex === allVideos.length - 1}
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-
-                <div className="flex justify-center gap-1.5 mt-3">
-                  {allVideos.map((_, i) => (
-                    <span
-                      key={i}
-                      className={`h-1.5 w-3 rounded-full transition-colors ${
-                        i === mobileIndex ? 'bg-purple-400' : 'bg-white/20'
-                      }`}
+                {active.logo && (
+                  <div className="flex items-center justify-center">
+                    <Image
+                      src={active.logo}
+                      alt={active.brand || ''}
+                      width={120}
+                      height={40}
+                      className="h-8 w-auto object-contain"
                     />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {isDesktop && (
-          <div className="relative overflow-hidden w-full max-w-[640px] mx-auto">
-            <motion.div
-              ref={carouselRef}
-              drag="x"
-              dragConstraints={constraints}
-              dragElastic={0.1}
-              style={{ x: springX }}
-              className="flex gap-6 cursor-grab active:cursor-grabbing pb-4"
-            >
-              {allVideos.map((video, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.1, duration: 0.3 }}
-                  className="flex-shrink-0 w-[300px] space-y-3"
-                >
-                  {video.logo && (
-                    <div className="flex items-center mb-2">
-                      <div className="relative h-8 w-auto">
-                        <Image
-                          src={video.logo}
-                          alt={video.brand || ''}
-                          width={120}
-                          height={40}
-                          className="h-8 w-auto object-contain"
-                        />
-                      </div>
-                    </div>
-                  )}
-                  <ProjectMedia item={video} className="mx-auto max-w-[300px]" />
-                  <div>
-                    <h4 className="text-white font-semibold mb-1">{video.title}</h4>
-                    {video.caption && (
-                      <p className="text-sm text-gray-400 mb-2">{video.caption}</p>
-                    )}
-                    {video.url && (
-                      <a
-                        href={video.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-purple-400 hover:text-purple-300 transition-colors"
-                      >
-                        View
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
                   </div>
-                </motion.div>
-              ))}
-            </motion.div>
+                )}
+                <ProjectMedia item={active} />
+                <div className="text-center">
+                  <h4 className="text-white font-semibold mb-1">{active.title}</h4>
+                  {active.caption && (
+                    <p className="text-sm text-gray-400 mb-2">{active.caption}</p>
+                  )}
+                  {active.url && (
+                    <a
+                      href={active.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-purple-400 hover:text-purple-300 transition-colors"
+                    >
+                      View
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-            {desktopPage > 0 && (
+          {count > 1 && (
+            <>
               <button
-                onClick={() => scrollDesktop('left')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black border border-white/30 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                type="button"
+                aria-label="Previous project"
+                onClick={() => go(-1)}
+                className="absolute left-0 top-[200px] -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:bg-black/90 transition-colors shadow-md sm:top-[230px]"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
-            )}
-            {desktopPage < totalPages - 1 && (
               <button
-                onClick={() => scrollDesktop('right')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black border border-white/30 flex items-center justify-center text-white hover:bg-black/80 transition-colors"
+                type="button"
+                aria-label="Next project"
+                onClick={() => go(1)}
+                className="absolute right-0 top-[200px] -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/70 border border-white/20 flex items-center justify-center text-white hover:bg-black/90 transition-colors shadow-md sm:top-[230px]"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
-            )}
 
-            <div className="flex justify-center gap-1.5 mt-3">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`h-1.5 w-3 rounded-full transition-colors ${
-                    i === desktopPage ? 'bg-purple-400' : 'bg-white/20'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+              <div className="flex flex-wrap justify-center gap-1.5 mt-3">
+                {allVideos.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Go to project ${i + 1}`}
+                    onClick={() => setIndex(i)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      i === index ? 'w-5 bg-purple-400' : 'w-3 bg-white/20 hover:bg-white/40'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   )
