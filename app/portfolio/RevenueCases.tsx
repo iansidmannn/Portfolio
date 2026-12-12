@@ -131,6 +131,24 @@ const cases: RevenueCase[] = [
     accentFrom: 'from-pink-500',
     accentTo: 'to-fuchsia-400',
   },
+  {
+    id: 'carblens',
+    tag: 'My Own App',
+    title: 'CarbLens AI',
+    description:
+      'Turns diabetes management into a fun game you can play with your friends — powered by AI.',
+    metric: '$500/mo',
+    metricLabel: 'recurring from an app I run end-to-end',
+    expandedContent:
+      "An app I own end-to-end: handling the app development, marketing spend with influencers and Meta / TikTok / Apple ads, distribution strategy, and the short-form content that drives it.\n\nNow at ~$500/mo in recurring subscription revenue, and growing.",
+    links: [
+      { label: 'Watch the video', url: 'https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230' },
+      { label: 'carblensapp.com', url: 'https://carblensapp.com' },
+      { label: 'Download on the App Store', url: 'https://apps.apple.com/us/app/carblens-ai-diabetes-tracker/id6770661711' },
+    ],
+    accentFrom: 'from-emerald-400',
+    accentTo: 'to-teal-500',
+  },
 ]
 
 export default function RevenueCases({ embedded = false }: { embedded?: boolean }) {
@@ -303,60 +321,6 @@ export default function RevenueCases({ embedded = false }: { embedded?: boolean 
               </motion.div>
             )
           })}
-        </div>
-
-        {/* CarbLens — my own app, recurring revenue. Small and mostly
-            CarbLens by design (Ian 2026-12-11). */}
-        <div
-          className={`${embedded ? 'mt-4' : 'mt-10'} rounded-2xl border border-white/10 bg-gradient-to-br from-emerald-500/10 to-white/0 p-4 md:p-5`}
-        >
-          <div className="h-1 w-full -mt-4 md:-mt-5 mb-4 -mx-4 md:-mx-5 rounded-t-2xl bg-gradient-to-r from-emerald-400 to-teal-500" />
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center mb-2 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white shadow-sm">
-                Building my own
-              </span>
-              <h3 className="text-lg md:text-xl font-semibold text-white">CarbLens AI</h3>
-              <p className="text-sm text-gray-400 mt-1 max-w-md">
-                A diabetes tracker I built and grow with my own content — now at recurring revenue.
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-500 bg-clip-text text-transparent leading-none">
-                $500
-              </div>
-              <div className="text-[11px] text-gray-400 mt-1">/mo recurring</div>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <a
-              href="https://www.tiktok.com/@gymjunkie69_/video/7671439480032595230"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>Watch the video</span>
-            </a>
-            <a
-              href="https://carblensapp.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>Website</span>
-            </a>
-            <a
-              href="https://apps.apple.com/us/app/carblens-ai-diabetes-tracker/id6770661711"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>App Store</span>
-            </a>
-          </div>
         </div>
 
         {/* Everything else I've shipped lives on the developer page. */}
